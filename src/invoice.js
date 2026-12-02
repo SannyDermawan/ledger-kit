@@ -9,6 +9,6 @@ export function round(value, digits) {
 /** Total of an invoice in its currency, as shown on the invoice and in the CSV export. */
 export function invoiceTotal(lines, currency) {
   const digits = MINOR_UNITS[currency] ?? 2;
-  // Each line is rounded before summing, so zero-decimal currencies can drift by a unit.
-  return lines.reduce((sum, line) => sum + round(line.qty * line.unitPrice, digits), 0);
+  // Add the exact amounts first, then round once in the invoice currency.
+  return round(lines.reduce((sum, line) => sum + line.qty * line.unitPrice, 0), digits);
 }

@@ -4,6 +4,10 @@ import { MINOR_UNITS } from "./invoice.js";
 export function splitInstallments(total, count, currency) {
   const digits = MINOR_UNITS[currency] ?? 2;
   const f = 10 ** digits;
-  const share = Math.floor((total / count) * f) / f;
-  return Array.from({ length: count }, () => share);
+  const totalMinor = Math.round(total * f);
+  const shareMinor = Math.floor(totalMinor / count);
+  const remainderMinor = totalMinor - shareMinor * count;
+  return Array.from({ length: count }, (_, i) =>
+    (shareMinor + (i === count - 1 ? remainderMinor : 0)) / f,
+  );
 }
